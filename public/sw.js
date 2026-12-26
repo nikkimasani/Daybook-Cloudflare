@@ -1,5 +1,5 @@
 // Made by scripts/release.mjs. Paths are relative because the Toolbox also serves Daybook at /daybook/.
-const CACHE = 'daybook-654f12809958';
+const CACHE = 'daybook-b161c7ffd527';
 const FILES = [
   "./",
   "app.js",

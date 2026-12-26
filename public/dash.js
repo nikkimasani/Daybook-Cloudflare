@@ -26,14 +26,112 @@ const spark=(v,h=56)=>{const m=Math.max(1,...v),p=v.map((x,i)=>[(i/(v.length-1)*
 const med=()=>{const w=week(T()).filter(d=>d<=T()),n=f=>w.filter(f).length,hs=d=>all('habit').filter(h=>hDue(h,d)&&!+h.f);return[['water','Water',n(d=>+day(d).water>=wG())/3,'reach your water three days'],['habit','Habits',n(d=>{const a=hs(d);return a.length&&a.every(h=>hit(h,d))})/3,'finish every habit three days'],['move','Movement',w.reduce((a,d)=>a+mvOn(d),0)/90,'move for 90 minutes'],['sleep','Sleep',n(d=>+day(d).sleep>=7)/4,'sleep seven hours, four nights'],['read','Reading',w.reduce((a,d)=>a+rdOn(d),0)/50,'read 50 pages']]};
 
 /* ---- pieces used on more than one page ---- */
-const water=()=>{const n=+day().water||0;return`<div class="wt">${Gx.glass('dw',n,wG())}<div><div class="nb"><span data-gv="water">${Gx.dots(n)}</span><small data-gt="water">${n>=wG()?'That’s your water for today':`of ${wG()} glasses`}</small></div>${Gx.segs(n,wG())}<div class="rw"><button class="xb" data-a="lWater">Add a glass</button>${n?'<button class="xb xq" data-a="lWater" data-n="-1">Undo</button>':''}</div></div></div>`};
-const sleep=()=>{const v=+day().sleep||0;return`${Gx.dial(v)}<p class="ct" data-gt="sleep">${sleepSay(v)}</p>`};
+const water=()=>{const n=+day().water||0;return`${n?'<button class="xlk" data-a="dReset" data-k="water">Clear water</button>':''}<div class="wt">${Gx.glass('dw',n,wG())}<div><div class="nb"><span data-gv="water">${Gx.dots(n)}</span><small data-gt="water">${n>=wG()?'That’s your water for today':`of ${wG()} glasses`}</small></div>${Gx.segs(n,wG())}<div class="rw"><button class="xb" data-a="lWater">Add a glass</button>${n?'<button class="xb xq" data-a="lWater" data-n="-1">Undo</button>':''}</div></div></div>`};
+const sleep=()=>{const v=+day().sleep||0;return`${v?'<button class="xlk" data-a="dReset" data-k="sleep">Clear sleep</button>':''}${Gx.dial(v)}<p class="ct" data-gt="sleep">${sleepSay(v)}</p>`};
 const medals=()=>{const m=med(),x=m.filter(a=>a[2]<1).sort((a,b)=>b[2]-a[2])[0];return`<div class="mds">${m.map(a=>`<div title="${a[1]}">${Gx.medal(a[0],a[2])}<span>${a[1]}</span></div>`).join('')}</div><p class="ct">${x?`Next up: ${x[3]}`:'Every medal is yours this week.'}</p>`};
 const move=()=>{const w=week(T()),v=w.map(mvOn);return`<div class="nb">${Gx.dots(v.reduce((a,b)=>a+b,0))}<small>minutes this week</small></div>${Gx.bars(v,w.map(d=>F(d,{weekday:'narrow'})),{max:45,now:w.indexOf(T())})}`};
 const pills=()=>{const a=all('pill'),h=day().pl||{};return`<div class="pls">${a.map(p=>`<button class="${h[p.id]?'on':''}" data-a="dPill" data-id="${esc(p.id)}" aria-pressed="${!!h[p.id]}">${Gx.pill(p.c||0,p.id)}<b>${esc(p.t)}</b><i>${ic(h[p.id]?'M5 12l5 5 9-10':pl)}</i></button>`).join('')}</div>${add('pill',a.length?'Add another':'Add a vitamin, like Vitamin D')}${a.length?`<button class="xlk" data-a="dPillEd">Edit list</button>`:''}`};
 const grid=(ds,cls='')=>{const a=all('habit');return a.length?`<div class="hg ${cls}" style="--n:${ds.length}"><div class="xhr xhd"><span></span>${ds.map(d=>`<em class="${d===T()?'xnow':''}">${cls?F(d,{weekday:'narrow'}):+d.slice(8)}</em>`).join('')}</div>${a.map(h=>`<div class="xhr"><span>${esc(h.t)}</span>${ds.map((d,i)=>`<button class="${hit(h,d)?'on':''}" ${d>T()?'disabled':''} style="--i:${i}" data-a="dHab" data-id="${esc(h.id)}" data-d="${d}" aria-label="${esc(h.t)}, ${dm(d)}" aria-pressed="${hit(h,d)}"></button>`).join('')}</div>`).join('')}</div>`:none('No habits yet. Add one and it shows up here.')};
 const times=(d,h0,h1)=>{const ev=eventsOn(d),tm=ev.filter(e=>e.s),n=new Date(),now=(n.getHours()*60+n.getMinutes()),a=Math.min(h0,...tm.map(e=>Math.floor(mins(e.s)/60))),z=Math.max(h1,...tm.map(e=>Math.ceil(mins(e.e||e.s)/60))),u=m=>((m/60-a)/(z-a)*100).toFixed(2)+'%',end=[];return`<div class="tl" style="height:${(z-a)*38}px">${Array.from({length:z-a+1},(_,i)=>`<div class="xh" style="top:${i/(z-a)*100}%"><span>${clock(P(a+i)+':00')}</span></div>`).join('')}${tm.map(e=>{const s=mins(e.s),f=Math.max(s+30,e.e?mins(e.e):s+60);let c=end.findIndex(x=>x<=s);if(c<0)c=end.length;end[c]=f;return`<button class="xe" data-a="dGo" data-v="day" style="--c:${HUE[area(e.a)]};top:${u(s)};height:calc(${((f-s)/60/(z-a)*100).toFixed(2)}% - 3px);left:calc(54px + ${c*26}%)"><b>${esc(e.t)}</b><small>${clock(e.s)}</small></button>`}).join('')}${d===T()&&now>a*60&&now<z*60?`<div class="nw" style="top:${u(now)}"></div>`:''}</div>`};
 const goalCard=g=>`<article class="gc">${pic(g)}<div><h4>${esc(g.t)}</h4>${Gx.ticks(gp(g),26)}<p>${g.done?'You made it':(g.steps||[]).length?`${g.steps.filter(s=>s.done).length} of ${g.steps.length} steps`:'No steps yet'}</p></div></article>`;
+// Read only catalog metadata. Never create or upgrade the reader database.
+async function nookSnapshot() {
+  const books = await new Promise((resolve, reject) => {
+    const req = indexedDB.open('ReadVaultDB');
+    req.onupgradeneeded = () => req.transaction.abort();
+    req.onerror = req.onblocked = () => reject(Error('Reader unavailable'));
+    req.onsuccess = () => {
+      const db = req.result, rows = [];
+      try {
+        const tx = db.transaction('books');
+        tx.oncomplete = () => resolve(rows);
+        tx.onabort = () => reject(tx.error);
+        const cursor = tx.objectStore('books').openCursor();
+        cursor.onsuccess = () => {
+          const c = cursor.result;
+          if (!c) return;
+          const b = c.value;
+          if (b?.title && !b.generalJournal) {
+            const progress = Math.max(0,Math.min(100,Math.round(+b.progress || 0)));
+            const done = ['read','complete'].includes(b.status) || progress === 100 || (!b.status && !!b.dateFinished);
+            const current = !done && (['current','reading'].includes(b.status) || (progress > 0 && (!b.status || b.status === 'active')));
+            const finished = String(b.dateFinished || '').slice(0,10);
+            rows.push({title:String(b.title),author:String(b.author || ''),progress,done,current,
+              finished:done && /^\d{4}-\d\d-\d\d$/.test(finished) ? finished : ''});
+          }
+          c.continue();
+        };
+      } catch (e) { reject(e); }
+      finally { db.close(); }
+    };
+  });
+  const days = new Set();
+  for (const s of JSON.parse(localStorage.getItem('bn2:sessions') || '[]'))
+    if (s?.seconds > 0 && /^\d{4}-\d\d-\d\d$/.test(s.date)) days.add(s.date);
+  for (const b of books) if (b.finished) days.add(b.finished);
+  return {books, days};
+}
+let linked=false, shelf=[], dates=new Set(), issue='', generation=0;
+try {linked=localStorage.getItem('daybook.nook')==='on'} catch {}
+async function refreshShelf(){
+  if(!linked || sample)return;
+  const token=++generation;
+  try {
+    const snapshot=await nookSnapshot();
+    if(token!==generation)return;
+    shelf=snapshot.books;
+    dates=snapshot.days;
+    issue=shelf.length?'':'No books found. Open Book Nook in this Toolbox first.';
+  } catch {
+    if(token!==generation)return;
+    issue='Cannot refresh. Open Book Nook in the same Toolbox and browser, then retry.';
+  }
+  draw();
+}
+function nookPanel(){
+  const active=shelf.filter(b=>b.current), finished=shelf.filter(b=>b.done);
+  return pn('a12','Book Nook',linked?
+    `<p role="status">${issue || (active.length+' reading · '+finished.length+' finished')}</p>
+    ${active.map(b=>`<p><b>${esc(b.title)}</b> · ${b.progress}% ${esc(b.author)}</p><progress max="100" value="${b.progress}" style="width:100%"></progress>`).join('')}
+    ${finished.length?`<details><summary>Finished books</summary>${finished.map(b=>`<p>${esc(b.title)} · ${esc(b.finished || 'Date unknown')}</p>`).join('')}</details>`:''}
+    <div class="rw"><button class="xb" data-a="nRefresh">Refresh</button><button class="xlk" data-a="nToggle">Disconnect</button></div>`:
+    '<p>Show reading progress, reading days and finished books from this Toolbox browser. Edit them in Book Nook.</p><button class="xb" data-a="nToggle">Connect Book Nook</button>');
+}
+function combinedFinished(){
+  const local=all('read').filter(b=>b.done);
+  const match=(s)=>String(s||'').trim().toLowerCase();
+  return local.concat(shelf.filter(b=>b.finished&&!local.some(x=>match(x.t)===match(b.title)&&(!x.by||!b.author||match(x.by)===match(b.author)))).map(b=>({done:b.finished})));
+}
+Object.assign(A,{
+  nRefresh:refreshShelf,
+  nToggle(){
+    linked=!linked;
+    try{localStorage.setItem('daybook.nook',linked?'on':'off')}catch{}
+    generation++;shelf=[];dates.clear();issue=linked?'Checking your library…':'';
+    if(linked)refreshShelf();
+    draw();
+  },
+  dReset({k}){
+    if(!['water','sleep'].includes(k)||!confirm('Clear today’s '+k+' entry?'))return;
+    step1(()=>upd('day-'+T(),{[k]:0}));
+    render();toast('Entry cleared',undo);
+  },
+  dClearDay(){
+    const d=$('#clearDate').value;
+    if(!d||!confirm('Clear the check-in, habit marks, meals, vitamin checks and movement logs for '+d+'? Keep tasks, notes, books and planner pages.'))return;
+    step1(()=>{
+      const o={...day(d)};
+      for(const k of ['water','sleep','energy','mood','h','meals','pl','focus'])delete o[k];
+      put(o);
+      all('move').filter(m=>m.d===d).forEach(m=>del(m.id));
+    });
+    $('#dlg').close();render();toast('Daily logs cleared',undo);
+  }
+});
+addEventListener('focus',refreshShelf);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshShelf()});
+addEventListener('storage',e=>{if(e.key==='bn2:sessions')refreshShelf()});
+
 const cur=()=>{const a=all('read').filter(b=>!b.done);return a.find(b=>b.at)||a[0]};
 const reading=b=>{const p=Math.max(1,+b.p||250),d=Array.from({length:14},(_,i)=>rdOn(plus(T(),i-13))),t=+(day().rd||{})[b.id]||0,av=Math.round(d.reduce((a,x)=>a+x,0)/Math.max(1,d.filter(Boolean).length)),left=p-(b.at||0);return`<div class="rn"><div class="xbk" style="--c:${BC[hash(b.id)%6]}"><b>${esc(b.t)}</b><span>${esc(b.by||'')}</span></div><div class="ri"><h2>${esc(b.t)}</h2><p>${b.by?esc(b.by)+', ':''}${p} pages</p><div class="st2"><button data-a="dRead" data-id="${esc(b.id)}" data-n="-1" aria-label="One page less">${ic('M5 12h14')}</button><div class="nb">${Gx.dots(t)}<small>pages today</small></div><button data-a="dRead" data-id="${esc(b.id)}" data-n="1" aria-label="One page more. Hold to go faster">${ic(pl)}</button></div>${Gx.ticks((b.at||0)/p,44)}<div class="tw"><span>Page ${b.at||0} of ${p}</span><span>${av?`About ${Math.ceil(left/av)} days left`:'Hold + to go faster'}</span></div></div></div>${spark(d)}<div class="rw"><button class="xb" data-a="dBookDone" data-id="${esc(b.id)}">Finished it</button><button class="xb xq" data-a="dBookEd" data-id="${esc(b.id)}">Edit</button></div>`};
 const BC=['#c5532f','#2f6f8f','#3e7d4f','#7a3e6b','#22395f','#b98a2c'];
@@ -45,7 +143,8 @@ home(){const t=T(),td=tasksOn(t),o=td.filter(x=>!x.done),n=set().name,h=new Date
  +pn('a4','Water',water())+pn('a4','Sleep',sleep())+pn('a4','Movement',move(),'<button class="xlk" data-a="dPg" data-n="body">Add</button>')
  +pn('a8','Habits this week',grid(week(t),'wk'),'<button class="xlk" data-a="dPg" data-n="habits">See all</button>')+pn('a4','Medals this week',medals())
  +pn('a4','Your day',times(t,8,19),'<button class="xlk" data-a="dGo" data-v="day">Open day</button>')
- +(b?pn('a8 dk rd','Reading now',reading(b)):pn('a8 dk rd','Reading',`<div class="xem"><h2>What are you reading?</h2>${add('book','Book title')}</div>`))
+ + (linked ? nookPanel() : '<div class="a12"><button class="xlk" data-a="dPg" data-n="library">Reading · Connect Book Nook</button></div>')
+ +(linked&&!b?'':b?pn('a8 dk rd','Reading now',reading(b)):pn('a8 dk rd','Reading',`<div class="xem"><h2>What are you reading?</h2>${add('book','Book title')}</div>`))
  +(g.length?`<div class="row a12"><h3>Goals</h3><div class="cds">${g.slice(0,4).map(goalCard).join('')}</div></div>`:'')},
 plan(){wk??=T();const w=week(wk),so=all('task').filter(t=>!t.d&&!t.pr&&!t.done),late=all('task').filter(t=>t.d&&t.d<T()&&!t.done&&!w.includes(t.d));return`<div class="a12 wh"><button data-a="dWk" data-n="-7" aria-label="Previous week">${ic('M15 5l-7 7 7 7')}</button><b>${dm(w[0])} to ${dm(w[6])}</b><button data-a="dWk" data-n="7" aria-label="Next week">${ic('M9 5l7 7-7 7')}</button>${w.includes(T())?'':'<button class="xlk" data-a="dWk" data-n="0">This week</button>'}</div><div class="a12 cols">${w.map(d=>`<section class="col ${d===T()?'xnow':''}" data-day="${d}"><header><span>${F(d,{weekday:'short'})}</span><b>${+d.slice(8)}</b></header>${eventsOn(d).map(e=>`<button class="ec" data-a="dGo" data-v="day" data-d="${d}" style="--c:${HUE[area(e.a)]}">${e.s?`<small>${clock(e.s)}</small>`:''}${esc(e.t)}</button>`).join('')}${tasksOn(d).map(task).join('')}${add('task','Add',`data-d="${d}"`)}</section>`).join('')}</div>`
  +pn('a4','Sort later',`<div data-day="" class="ls drop">${[...late,...so].map(task).join('')||none('Drop to-dos here when they don’t have a day.')}</div>${add('task','Catch a thought','data-d=""')}`)+pn('a4','Today, hour by hour',times(T(),8,18))+pn('a4','Habits',grid(w,'wk'))},
@@ -55,13 +154,13 @@ year(){const y=yr(),a=all('habit'),f=d=>{const l=hf?a.filter(h=>h.id===hf):a.fil
  return pn('a12',`Habits in ${y}`,`<div class="cps"><button class="${hf?'':'on'}" data-a="dHf" data-n="">All</button>${a.map(h=>`<button class="${hf===h.id?'on':''}" data-a="dHf" data-n="${esc(h.id)}">${esc(h.t)}</button>`).join('')}</div><div class="sx" data-end>${Gx.heat(y,f)}</div>`)
  +pn('a7','Life wheel',`${Gx.wheel(r)}<p class="ct">${lo<0?'Drag each slice out to how full that part of life feels.':`${Gx.LW[lo]} could use the most care right now.`}</p>`)
  +pn('a5','Mood, month by month',`${Gx.bars(ms.map(m=>{const v=mDays(m).map(d=>+day(d).mood).filter(Boolean);return v.length?Math.round(v.reduce((a,b)=>a+b)/v.length*10)/10:0}),['J','F','M','A','M','J','J','A','S','O','N','D'],{max:5,now:+T().slice(5,7)-1})}`)
- +pn('a4','To-dos finished',`<div class="nb">${Gx.dots(all('task').filter(t=>t.done&&(t.d||t.c||'').startsWith(y)).length)}<small>this year</small></div>`)+pn('a4','Minutes moving',`<div class="nb">${Gx.dots(all('move').filter(m=>m.d?.startsWith(y)).reduce((s,m)=>s+(+m.t||0),0))}<small>this year</small></div>`)+pn('a4','Books finished',`<div class="nb">${Gx.dots(all('read').filter(b=>(b.done||'').startsWith(y)).length)}<small>this year</small></div>`)},
+ +pn('a4','To-dos finished',`<div class="nb">${Gx.dots(all('task').filter(t=>t.done&&(t.d||t.c||'').startsWith(y)).length)}<small>this year</small></div>`)+pn('a4','Minutes moving',`<div class="nb">${Gx.dots(all('move').filter(m=>m.d?.startsWith(y)).reduce((s,m)=>s+(+m.t||0),0))}<small>this year</small></div>`)+pn('a4','Books finished',`<div class="nb">${Gx.dots(combinedFinished().filter(b=>(b.done||'').startsWith(y)).length)}<small>this year</small></div>`)},
 goals(){const a=goalsNow();if(gi>=a.length)gi=0;const g=a[gi];return(g?`<section class="dp a12 gf">${pic(g)}<div class="inr"><h2>${esc(g.t)}</h2><div class="nb">${Gx.dots(Math.round(gp(g)*100))}<small>percent there</small></div>${Gx.ticks(gp(g),60)}<div class="ls">${(g.steps||[]).map((s,i)=>`<div class="dt ${s.done?'done':''}"><button data-a="dStep" data-id="${esc(g.id)}" data-i="${i}" role="checkbox" aria-checked="${!!s.done}" aria-label="${esc(s.t)}"><i></i></button><span>${esc(s.t)}</span></div>`).join('')}</div>${add('step','Add a step',`data-id="${esc(g.id)}"`)}</div></section>`:'')+`<div class="row a12"><div class="cds">${a.map((x,i)=>`<button class="gb ${i===gi?'on':''}" data-a="dGi" data-n="${i}">${goalCard(x).replace(/<label.*?<\/label>/,'')}</button>`).join('')}</div></div>`+pn('a12',`New goal for ${ny()}`,add('goal','Run a 5K'))},
 vision(){const v=all('vis');return v.length?`<div class="a12 vb">${v.map((x,i)=>x.w?`<div class="vw t${i%4}">${esc(x.w)}</div>`:`<img alt="" class="t${i%4}" src="${x.a?esc(imgSrc(x.a)):esc(x.img)}">`).join('')}</div><div class="a12 rw"><button class="xb" data-a="dVis">Add photos or words</button></div>`:pn('a12','',`<div class="xem"><h2>What does ${ny()} look like?</h2><button class="xb" data-a="dVis">Add photos or words</button></div>`)},
 body(){const e=last30().slice(-14);return pn('a4 dk','Water',water())+pn('a4 dk','Sleep',sleep())+pn('a4','Movement',`${move()}<div class="cps">${['Walk','Run','Strength','Yoga','Bike','Dance'].map(n=>`<button data-a="dMove" data-n="${n}">${n}</button>`).join('')}</div>`)+pn('a8','Vitamins',pills())+pn('a4','Medals this week',medals())+pn('a6','Sleep, last two weeks',Gx.bars(e.map(d=>+day(d).sleep||0),e.map(d=>+d.slice(8)),{max:9,now:13}))+pn('a6','Mood, last two weeks',Gx.bars(e.map(d=>+day(d).mood||0),e.map(d=>+d.slice(8)),{max:5,now:13}))},
 meals(){const w=week(T());return`<div class="a12 cols ml7">${w.map(d=>{const m=day(d).meals||{};return`<section class="col ${d===T()?'xnow':''}"><header><span>${F(d,{weekday:'short'})}</span><b>${+d.slice(8)}</b></header>${[['b','Breakfast'],['l','Lunch'],['d','Dinner']].map(([k,l])=>`<label class="mx mk${k}"><small>${l}</small><textarea rows="2" data-meal="${d}|${k}" placeholder="Add">${esc(m[k]||'')}</textarea></label>`).join('')}</section>`}).join('')}</div>`+pn('a6','Groceries',`<div class="ls two">${all('shop').map(task).join('')||none('Nothing on the list.')}</div>${add('shop','Add to the list')}`)},
-library(){const b=cur(),a=all('read'),nx=a.filter(x=>!x.done&&x!==b),dn=a.filter(x=>x.done).sort((p,q)=>p.done<q.done?1:-1),y=yr(),sp=x=>`<button class="xbk sm" style="--c:${BC[hash(x.id)%6]}" data-a="dBookEd" data-id="${esc(x.id)}"><b>${esc(x.t)}</b><span>${esc(x.by||'')}</span></button>`,ds=mDays(T().slice(0,7));return(b?pn('a7 dk rd','Reading now',reading(b)):pn('a7 dk rd','Reading',`<div class="xem"><h2>What are you reading?</h2></div>`))+pn('a5','Reading days',`<div class="cal2">${Array.from({length:(D(ds[0]).getDay()-(+set().start)+7)%7},()=>'<i></i>').join('')}${ds.map(d=>`<i class="${rdOn(d)?'on':''} ${d===T()?'xnow':''}">${+d.slice(8)}</i>`).join('')}</div><p class="ct">${ds.filter(rdOn).length} days with a book this month</p>`)
- +pn('a5',`Finished in ${y}`,`<div class="nb">${Gx.dots(dn.filter(x=>x.done.startsWith(y)).length)}<small>books</small></div>${Gx.bars(Array.from({length:12},(_,i)=>dn.filter(x=>x.done.startsWith(`${y}-${P(i+1)}`)).length),['J','F','M','A','M','J','J','A','S','O','N','D'],{now:+T().slice(5,7)-1,max:3})}`)
+library(){const b=cur(),a=all('read'),nx=a.filter(x=>!x.done&&x!==b),dn=a.filter(x=>x.done).sort((p,q)=>p.done<q.done?1:-1),y=yr(),sp=x=>`<button class="xbk sm" style="--c:${BC[hash(x.id)%6]}" data-a="dBookEd" data-id="${esc(x.id)}"><b>${esc(x.t)}</b><span>${esc(x.by||'')}</span></button>`,ds=mDays(T().slice(0,7));return nookPanel()+(linked&&!b?'':b?pn('a7 dk rd','Reading now',reading(b)):pn('a7 dk rd','Reading',`<div class="xem"><h2>What are you reading?</h2></div>`))+pn('a5','Reading days',`<div class="cal2">${Array.from({length:(D(ds[0]).getDay()-(+set().start)+7)%7},()=>'<i></i>').join('')}${ds.map(d=>`<i class="${rdOn(d)||dates.has(d)?'on':''} ${d===T()?'xnow':''}">${+d.slice(8)}</i>`).join('')}</div><p class="ct">${ds.filter(d=>rdOn(d)||dates.has(d)).length} days with a book this month</p>`)
+ +pn('a5',`Finished in ${y}`,`<div class="nb">${Gx.dots(combinedFinished().filter(x=>x.done.startsWith(y)).length)}<small>books</small></div>${Gx.bars(Array.from({length:12},(_,i)=>combinedFinished().filter(x=>x.done.startsWith(`${y}-${P(i+1)}`)).length),['J','F','M','A','M','J','J','A','S','O','N','D'],{now:+T().slice(5,7)-1,max:3})}`)
  +pn('a7 dk','On your shelves',`<small>Up next</small><div class="shf">${nx.map(sp).join('')||none('Add what you want to read next.')}</div>${dn.length?`<small>Finished</small><div class="shf">${dn.map(sp).join('')}</div>`:''}${add('book','Add a book')}`)},
 travel(){const a=trips().filter(t=>!(t.to||t.from)||(t.to||t.from)>=T()).sort((x,y)=>(x.from||'9')<(y.from||'9')?-1:1);if(tr>=a.length)tr=0;const t=a[tr];if(!t)return pn('a12','',`<div class="xem"><h2>Where to next?</h2>${add('trip','Beach weekend')}</div>`);const it=all('titem').filter(x=>x.p===t.id),n=t.from?span(T(),t.from):null;return`<section class="dp a12 dk tp">${pic(t)}<div class="inr"><small>${n===null?'Someday':n>0?'Coming up':'Happening now'}</small><h2>${esc(t.t||'Untitled trip')}</h2><p>${t.from?dwm(t.from)+(t.to?' to '+dwm(t.to):''):'Pick dates to start the countdown'}</p><div class="rw"><label class="xb xq">From <input type="date" data-trip="${esc(t.id)}|from" value="${esc(t.from||'')}"></label><label class="xb xq">To <input type="date" data-trip="${esc(t.id)}|to" value="${esc(t.to||'')}"></label></div></div>${n>0?`<div class="cd">${Gx.dots(n)}<small>${n===1?'day':'days'} to go</small></div>`:''}</section>`+[['book','To book'],['do','To do there'],['pack','To pack']].map(([k,l])=>{const x=it.filter(i=>i.w===k);return pn('a4',l,`${Gx.ticks(x.length?x.filter(i=>i.done).length/x.length:0,36)}<div class="ls">${x.map(task).join('')}</div>${add('titem','Add',`data-p="${esc(t.id)}" data-w="${k}"`)}`)}).join('')+`<div class="row a12"><div class="cds">${a.map((x,i)=>`<button class="gb ${i===tr?'on':''}" data-a="dTr" data-n="${i}"><article class="gc">${pic(x,false)}<div><h4>${esc(x.t||'Untitled trip')}</h4><p>${x.from?dm(x.from):'No dates yet'}</p></div></article></button>`).join('')}</div></div>`+pn('a4','Another trip',add('trip','Name it'))}
 };
@@ -72,10 +171,10 @@ function draw(){if(!on||!ready)return;DB.dataset.th=set().dth==='glow'?'glow':'d
   if(fresh){$$('[data-end]',m).forEach(e=>e.scrollLeft=1e4);const n=$('.cols .xnow',m);if(n)n.parentNode.scrollLeft=n.offsetLeft-14;m.scrollTop=0}else $$('.sx,.cols,.cds',m).forEach((e,i)=>e.scrollLeft=sx[i]||0);
   if(key){const i=$(key,m);if(i){i.value=val;i.focus({preventScroll:true})}}Gx.mount(m);const g=$('#dgrid');if(fresh&&!Scene.still){g.classList.remove('xin');g.offsetWidth;g.classList.add('xin');clearTimeout(draw.t);draw.t=setTimeout(()=>g.classList.remove('xin'),2200)}fresh=false}
  if($('#dsy'))$('#dsy').textContent=DaybookSync.label();$('#dth').innerHTML=ic(DB.dataset.th==='glow'?'M12 4V2M12 22v-2M4 12H2M22 12h-2M6 6L4.500 4.500M19.500 19.500L18 18M6 18l-1.500 1.500M19.500 4.500L18 6M12 8a4 4 0 1 0 .01 0':'M19 14.500A8 8 0 0 1 9.500 5 8 8 0 1 0 19 14.500z')+`<span>${DB.dataset.th==='glow'?'Daylight':'Glow'}</span>`}
-function go(n){if(!PGS[n])return;pg=n;fresh=true;html='';DB.classList.remove('nav');draw();st()}
-function build(){DB.innerHTML=`<aside id="dnav"><div class="lg"><img src="linen.webp" alt="" hidden>${ic('M5 3h12a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5zM8.500 3v18')}<b>Daybook</b><button data-a="dNav" aria-label="Close menu">${ic('M6 6l12 12M18 6L6 18')}</button></div><nav>${NAV.map(([t,o])=>`${t?`<h6>${t}</h6>`:''}${Object.entries(o).map(([k,l])=>`<button data-a="dPg" data-n="${k}">${ic(I[k])}<span>${l}</span></button>`).join('')}`).join('')}</nav><footer><button data-a="dGo">${ic('M4 4h7a2 2 0 0 1 1 2 2 2 0 0 1 1-2h7v15h-7l-1 2-1-2H4zM12 6v14')}<span>Paper planner</span></button><button data-a="dClose">${ic('M3 16c3-2 6-2 9 0s6 2 9 0M3 20c3-2 6-2 9 0s6 2 9 0M12 4a4.500 4.500 0 0 1 4.500 7.500h-9A4.500 4.500 0 0 1 12 4z')}<span>Sky view</span></button><button data-a="dTheme" id="dth"></button>${window.DaybookStore?`<button data-a="sync">${ic('M20 7v5h-5M4 17v-5h5M19 12a7 7 0 0 0-12.500-3.500L4 12M5 12a7 7 0 0 0 12.500 3.500L20 12')}<span id="dsy"></span></button>`:''}<button data-a="settings">${ic('M4 7h10M18 7h2M4 17h2M10 17h10M16 5a2 2 0 1 0 .01 0M8 15a2 2 0 1 0 .01 0')}<span>Settings</span></button></footer></aside><div id="dscr" data-a="dNav"></div><div id="dmain" tabindex="-1"><div id="dbar"><button data-a="dNav" aria-label="Menu">${ic('M4 7h16M4 12h16M4 17h10')}</button><b id="dttl"></b><form class="da ct_" data-q="catch"><input name="t" placeholder="Catch a thought, sort it later" aria-label="Catch a thought, sort it later" autocomplete="off" enterkeyhint="done"></form><button data-a="dClose" aria-label="Back to the sky">${ic('M6 6l12 12M18 6L6 18')}</button></div><header id="dhead"></header><div id="dgrid"></div></div>`}
-function open(e){if(!DB.firstChild)build();on=true;fresh=true;html='';DB.hidden=false;$('#life').inert=true;setTimeout(()=>document.body.classList.toggle('dashon',on),Scene.still?0:740);const b=e?.getBoundingClientRect?.();draw();st();if(b&&!Scene.still){const x=b.left+b.width/2,y=b.top+b.height/2;DB.animate([{clipPath:`circle(0 at ${x}px ${y}px)`},{clipPath:`circle(${Math.hypot(innerWidth,innerHeight)}px at ${x}px ${y}px)`}],{duration:720,easing:'cubic-bezier(.4,0,.2,1)'})}}
-function close(){on=false;document.body.classList.remove('dashon');st();DB.classList.remove('nav');$('#life').inert=false;const b=$('#dopen').getBoundingClientRect(),x=b.left+b.width/2,y=b.top+b.height/2,end=()=>{DB.hidden=true;$('#dgrid').innerHTML=''};Scene.run(true);Life.draw();if(Scene.still)return end();DB.animate([{clipPath:`circle(${Math.hypot(innerWidth,innerHeight)}px at ${x}px ${y}px)`},{clipPath:`circle(0 at ${x}px ${y}px)`}],{duration:480,easing:'cubic-bezier(.4,0,.2,1)'}).onfinish=end}
+function go(n){if(n==="library")refreshShelf();if(!PGS[n])return;pg=n;fresh=true;html='';DB.classList.remove('nav');draw();st()}
+function build(){DB.innerHTML=`<aside id="dnav"><div class="lg"><img src="linen.webp" alt="" hidden>${ic('M5 3h12a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5zM8.500 3v18')}<b>Daybook</b><button data-a="dNav" aria-label="Close menu">${ic('M6 6l12 12M18 6L6 18')}</button></div><nav>${NAV.map(([t,o])=>`${t?`<h6>${t}</h6>`:''}${Object.entries(o).map(([k,l])=>`<button data-a="dPg" data-n="${k}">${ic(I[k])}<span>${l}</span></button>`).join('')}`).join('')}</nav><footer><button data-a="dGo">${ic('M4 4h7a2 2 0 0 1 1 2 2 2 0 0 1 1-2h7v15h-7l-1 2-1-2H4zM12 6v14')}<span>Paper planner</span></button><button data-a="dClose">${ic('M3 16c3-2 6-2 9 0s6 2 9 0M3 20c3-2 6-2 9 0s6 2 9 0M12 4a4.500 4.500 0 0 1 4.500 7.500h-9A4.500 4.500 0 0 1 12 4z')}<span>Sky view</span></button><button data-a="dTheme" id="dth"></button>${window.DaybookStore?`<button data-a="sync">${ic('M20 7v5h-5M4 17v-5h5M19 12a7 7 0 0 0-12.500-3.500L4 12M5 12a7 7 0 0 0 12.500 3.500L20 12')}<span id="dsy"></span></button>`:''}<button data-a="settings"><span>Clear daily logs</span></button><button data-a="settings">${ic('M4 7h10M18 7h2M4 17h2M10 17h10M16 5a2 2 0 1 0 .01 0M8 15a2 2 0 1 0 .01 0')}<span>Settings</span></button></footer></aside><div id="dscr" data-a="dNav"></div><div id="dmain" tabindex="-1"><div id="dbar"><button data-a="dNav" aria-label="Menu">${ic('M4 7h16M4 12h16M4 17h10')}</button><b id="dttl"></b><form class="da ct_" style="min-width:0" data-q="catch"><input name="t" placeholder="Quick note" style="min-width:0;width:100%" aria-label="Catch a thought, sort it later" autocomplete="off" enterkeyhint="done"></form><button data-a="dClose" style="width:auto;white-space:nowrap;padding:0 6px">Sky view</button><button data-a="dGo" style="width:auto;padding:0 6px">Planner</button></div><header id="dhead"></header><div id="dgrid"></div></div>`}
+function open(e){refreshShelf();if(!DB.firstChild)build();on=true;fresh=true;html='';DB.hidden=false;$('#life').inert=true;setTimeout(()=>document.body.classList.toggle('dashon',on),Scene.still?0:740);const b=e?.getBoundingClientRect?.();draw();st();if(b&&!Scene.still){const x=b.left+b.width/2,y=b.top+b.height/2;DB.animate([{clipPath:`circle(0 at ${x}px ${y}px)`},{clipPath:`circle(${Math.hypot(innerWidth,innerHeight)}px at ${x}px ${y}px)`}],{duration:720,easing:'cubic-bezier(.4,0,.2,1)'})}}
+function close(){on=false;document.body.classList.remove('dashon');st();DB.classList.remove('nav');$('#life').inert=false;const b=$('#dopen').getBoundingClientRect(),x=b.left+b.width/2,y=b.top+b.height/2,end=()=>{if(on)return;DB.hidden=true;$('#dgrid').innerHTML=''};Scene.run(true);Life.draw();if(Scene.still)return end();DB.animate([{clipPath:`circle(${Math.hypot(innerWidth,innerHeight)}px at ${x}px ${y}px)`},{clipPath:`circle(0 at ${x}px ${y}px)`}],{duration:480,easing:'cubic-bezier(.4,0,.2,1)'}).onfinish=end}
 /* the live sky, copied into the banner on Home */
 let fc=0;Scene.after(c=>{if(!on||pg!=='home'||DB.dataset.th==='glow')return;const h=$('#hs');if(!h||(++fc&1&&innerWidth<900))return;const W=h.clientWidth,H=h.clientHeight;if(!W)return;const r=Math.min(1.5,devicePixelRatio||1);if(h.width!==Math.round(W*r)){h.width=Math.round(W*r);h.height=Math.round(H*r)}const sh=Math.min(c.height,c.width*H/W),sw=sh*W/H;h.getContext('2d').drawImage(c,(c.width-sw)/2,Math.max(0,Math.min(c.height-sh,c.height*(sh<c.height*.7&&c.height>c.width?.35:.4)-sh/2)),sw,sh,0,0,h.width,h.height)});
 setInterval(()=>{if(!on||planOpen)return;const h=$('#hs');let see=DB.dataset.th==='glow';if(!see&&h){const b=h.getBoundingClientRect();see=b.bottom>0}Scene.run(see)},400);
@@ -104,7 +203,7 @@ DB.addEventListener('pointerdown',e=>{const w=e.target.closest('.dt[data-tk]');i
 document.addEventListener('submit',e=>{const f=e.target,q=f.dataset.q;if(!q)return;e.preventDefault();e.stopImmediatePropagation();const t=(f.t.value||'').trim();if(!t)return;const d=f.dataset;if(q==='bookEd'){step1(()=>upd(d.id,{t,by:f.by.value.trim(),p:+f.p.value||250,at:+f.at.value||0}));closePop();return render()}f.t.value='';
  step1(()=>({task:()=>make('task',{t,d:d.d??T()}),catch:()=>make('task',{t,d:''}),habit:()=>ADD.habit(t),project:()=>ADD.project(t),ptask:()=>ADD.ptask(t,d.p),goal:()=>ADD.goal(t,'year',ny()),step:()=>ADD.step(t,d.id),shop:()=>ADD.shop(t),titem:()=>ADD.titem(t,d.p,d.w),trip:()=>make('trip',{t}),pill:()=>make('pill',{t,c:all('pill').length%6}),book:()=>make('read',{t,p:250,at:0})})[q]?.());if(q==='catch')toast('Saved to Sort later, in Plan',undo);render()},true);
 document.addEventListener('change',async e=>{const f=e.target,d=f.dataset;if(d.meal){const[x,k]=d.meal.split('|');step1(()=>upd('day-'+x,{meals:{...day(x).meals,[k]:f.value.trim()}}));html=''}else if(d.trip){const[i,k]=d.trip.split('|');step1(()=>upd(i,{[k]:f.value}));f.blur();render()}else if(d.cov&&f.files[0]){busy_('Adding photo');try{const{c}=await readImg(f.files[0],1200);const u=await store_(c,false);step1(()=>upd(d.cov,{u}));toast('Photo added',undo);render()}catch{toast('Couldn’t add that here')}}});
-function sample(){const t=T(),S=(id,o)=>M.set(id,{id,...o});[['Vitamin D',0],['Magnesium',3],['Omega-3',2],['Iron',1]].forEach(([n,c],i)=>S('q0000'+i,{k:'pill',t:n,c}));[['Pride and Prejudice','Jane Austen',432,196,''],['The Secret Garden','Frances Hodgson Burnett',331,0,''],['Middlemarch','George Eliot',880,0,''],['Little Women','Louisa May Alcott',449,449,plus(t,-20)],['Emma','Jane Austen',474,474,plus(t,-52)],['Jane Eyre','Charlotte Brontë',532,532,plus(t,-96)]].forEach(([a,by,p,at,done],i)=>S('b0000'+i,{k:'read',t:a,by,p,at,done}));for(let i=0;i<14;i++){const id='day-'+plus(t,-i),v=[12,22,0,18,31,9,24,16,0,27,14,20,8,25][i];M.set(id,{...doc(id),rd:{b00000:v},...(i?{}:{pl:{q00000:1}})})}}
-function start(){let j={};try{j=JSON.parse(localStorage.getItem('daybook.dash'))||{}}catch{}if(PGS[j.pg])pg=j.pg;return!!j.on}
-return{draw,open,close,go,sample,start,get on(){return on}}
+function sampleData(){const t=T(),S=(id,o)=>M.set(id,{id,...o});[['Vitamin D',0],['Magnesium',3],['Omega-3',2],['Iron',1]].forEach(([n,c],i)=>S('q0000'+i,{k:'pill',t:n,c}));[['Pride and Prejudice','Jane Austen',432,196,''],['The Secret Garden','Frances Hodgson Burnett',331,0,''],['Middlemarch','George Eliot',880,0,''],['Little Women','Louisa May Alcott',449,449,plus(t,-20)],['Emma','Jane Austen',474,474,plus(t,-52)],['Jane Eyre','Charlotte Brontë',532,532,plus(t,-96)]].forEach(([a,by,p,at,done],i)=>S('b0000'+i,{k:'read',t:a,by,p,at,done}));for(let i=0;i<14;i++){const id='day-'+plus(t,-i),v=[12,22,0,18,31,9,24,16,0,27,14,20,8,25][i];M.set(id,{...doc(id),rd:{b00000:v},...(i?{}:{pl:{q00000:1}})})}}
+function start(){refreshShelf();let j={};try{j=JSON.parse(localStorage.getItem('daybook.dash'))||{}}catch{}if(PGS[j.pg])pg=j.pg;return!!j.on}
+return{draw,open,close,go,sample:sampleData,start,get on(){return on}}
 })();
