@@ -61,7 +61,18 @@ const mDays=m=>{const n=new Date(+m.slice(0,4),+m.slice(5),0).getDate();return A
 const occurs=(e,d)=>{if(!e.d||d<e.d||(e.until&&d>e.until))return false;const n=span(e.d,d),w=D(d).getDay();
   const last=new Date(+d.slice(0,4),+d.slice(5,7),0).getDate(),same=+d.slice(8)===Math.min(+e.d.slice(8),last);
   switch(e.rep||''){case'daily':return true;case'weekday':return w>0&&w<6;case'weekly':return n%7===0;case'two':return n%14===0;case'monthly':return same;case'yearly':return same&&d.slice(5,7)===e.d.slice(5,7);default:return n===0}};
-const eventsOn=d=>all('event').filter(e=>occurs(e,d)).sort((a,b)=>(a.s||'').localeCompare(b.s||''));
+const sharedCalendar=new Map();
+addEventListener('message',event=>{
+  if(window===parent||event.source!==parent||event.origin!==location.origin||event.data?.type!=='toolbox-agenda'||!Array.isArray(event.data.events))return;
+  sharedCalendar.clear();
+  event.data.events.forEach(({d,t,s,e},i)=>{
+    if(!sharedCalendar.has(d))sharedCalendar.set(d,[]);
+    sharedCalendar.get(d).push({id:'external-'+i,t,s,e,d,a:'work',external:true});
+  });
+  if(ready&&!typing())render();
+});
+if(parent!==window)parent.postMessage({type:'agenda-ready'},location.origin);
+const eventsOn=d=>all('event').filter(e=>occurs(e,d)).concat(sample?[]:sharedCalendar.get(d)||[]).sort((a,b)=>(a.s||'').localeCompare(b.s||''));
 const tasksOn=d=>all('task').filter(t=>t.d===d);
 const hDue=(h,d)=>(h.c||d)<=d&&(h.f==='weekday'?D(d).getDay()%6!==0:true);
 const hit=(h,d)=>!!M.get('day-'+d)?.h?.[h.id];
