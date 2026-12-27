@@ -17,7 +17,7 @@ Backups (Settings, then Download backup and Restore) include photos and work wit
 
 ## Files
 
-No build step, no server, no paid services. Everything is in `public/`:
+No build step and no paid services. The one bit of server code is `api/agenda.js`, which fetches a Google calendar when you connect one (`worker.js` runs it on Cloudflare). The private address stays in a protected cookie, and events are never saved in the planner. Everything else is in `public/`:
 
 - `scene.js` the sky and sea, `life.js` the daily views, `dash.js` the full-page dashboard, `gfx.js` the glass, dial, dot numbers and charts they share
 - `book.js` the paper planner, `studio.js` its tools, templates and customizing

@@ -1,7 +1,8 @@
 // Made by scripts/release.mjs. Paths are relative because the Toolbox also serves Daybook at /daybook/.
-const CACHE = 'daybook-3ba5366b931c';
+const CACHE = 'daybook-00e0f3bed847';
 const FILES = [
   "./",
+  "agenda-worker.js",
   "app.js",
   "apple.webp",
   "ball.webp",
@@ -10,6 +11,7 @@ const FILES = [
   "book.css",
   "book.js",
   "bow.webp",
+  "calendar-feed.js",
   "cherry.webp",
   "cloud.webp",
   "core.js",
@@ -25,6 +27,7 @@ const FILES = [
   "gfx.js",
   "hand.woff2",
   "heart.webp",
+  "ical.min.js",
   "icon-180.png",
   "icon-192.png",
   "icon-512.png",

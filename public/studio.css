@@ -54,3 +54,9 @@
 .tps{display:grid;grid-template-columns:repeat(3,1fr);gap:14px 12px}@media(min-width:820px){.tps{grid-template-columns:repeat(4,1fr)}}.tps button{display:grid;gap:6px;justify-items:center;font-size:14.5px}.tps i{position:relative;display:block;width:100%;aspect-ratio:480/820;border-radius:4px;overflow:hidden;box-shadow:0 1px 6px #1f293738;font-style:normal;text-align:left}.tps .page{left:0!important;pointer-events:none}
 
 #book:has(.page.night) .cr{filter:brightness(.6)}
+
+.calh{margin:18px 0 4px;font-size:18px}
+.cf-row{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px}
+.cf-row button,#cals form button{font:inherit;font-weight:600;min-height:44px;padding:0 16px;border-radius:12px;border:1px solid currentColor;background:none;color:inherit}
+#cals summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:600}#cals ol{padding-left:20px;line-height:1.5}#cals li{margin:6px 0}#cals a{color:inherit;text-decoration:underline}
+#cals form{display:grid;gap:10px;margin:12px 0}#cals input{font:inherit;font-size:16px;min-height:44px;border:1px solid #c5c8ce;border-radius:12px;padding:0 12px;background:none;color:inherit}

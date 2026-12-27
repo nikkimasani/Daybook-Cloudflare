@@ -64,14 +64,20 @@ const occurs=(e,d)=>{if(!e.d||d<e.d||(e.until&&d>e.until))return false;const n=s
 const sharedCalendar=new Map();
 addEventListener('message',event=>{
   if(window===parent||event.source!==parent||event.origin!==location.origin||event.data?.type!=='toolbox-agenda'||!Array.isArray(event.data.events))return;
+  shareCalendar(event.data.events);
+});
+function shareCalendar(rows){
   sharedCalendar.clear();
-  event.data.events.forEach(({d,t,s,e},i)=>{
+  rows.forEach(({d,t,s,e},i)=>{
     if(!sharedCalendar.has(d))sharedCalendar.set(d,[]);
     sharedCalendar.get(d).push({id:'external-'+i,t,s,e,d,a:'work',external:true});
   });
   if(ready&&!typing())render();
-});
+}
+// Inside the Toolbox the calendar comes from there. On its own, Daybook reads Google Calendar itself.
+let calFeed=null;
 if(parent!==window)parent.postMessage({type:'agenda-ready'},location.origin);
+else import('./calendar-feed.js').then(m=>{calFeed=m.calendarFeed({key:'daybook.calendars',onEvents:shareCalendar});const c=document.getElementById('cals');if(c)calFeed.mount(c)}).catch(()=>{});
 const eventsOn=d=>all('event').filter(e=>occurs(e,d)).concat(sample?[]:sharedCalendar.get(d)||[]).sort((a,b)=>(a.s||'').localeCompare(b.s||''));
 const tasksOn=d=>all('task').filter(t=>t.d===d);
 const hDue=(h,d)=>(h.c||d)<=d&&(h.f==='weekday'?D(d).getDay()%6!==0:true);
